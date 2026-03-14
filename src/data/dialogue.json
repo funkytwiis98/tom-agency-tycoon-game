@@ -1,0 +1,153 @@
+{
+  "beats": [
+    {
+      "id": "intro",
+      "triggerState": "INTRO_STARTED",
+      "advanceTo": "INTRO_COMPLETE",
+      "lines": [
+        { "speaker": "tom", "text": "Hey. Welcome to... whatever this is gonna be." },
+        { "speaker": "action", "text": "Tom looks around the empty room." },
+        { "speaker": "tom", "text": "So I've been thinking. And the thing I keep coming back to is: what's the first thing a business actually needs? Like, before anything else?" },
+        { "speaker": "action", "text": "Beat." },
+        { "speaker": "tom", "text": "Phones. Right? If nobody can reach you, you don't exist." },
+        { "speaker": "tom", "text": "That's where I'd start. But it's your call." },
+        {
+          "type": "choice",
+          "options": [
+            { "text": "Yeah, phones first", "goto": "intro_agree" },
+            { "text": "What else could we do?", "goto": "intro_explore" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intro_agree",
+      "lines": [
+        { "speaker": "tom", "text": "Good. Phones it is. Let's figure out how we want this to work." }
+      ],
+      "end": true
+    },
+    {
+      "id": "intro_explore",
+      "lines": [
+        { "speaker": "tom", "text": "Hm. Good question. We could go marketing first, or just... wing it and see what sticks." },
+        { "speaker": "tom", "text": "But honestly? My gut says phones. If people can't reach us, none of the rest matters." },
+        { "speaker": "tom", "text": "Let's start there." }
+      ],
+      "end": true
+    },
+    {
+      "id": "reception_lead_in",
+      "triggerState": "INTRO_COMPLETE",
+      "advanceTo": "RECEPTION_SETUP",
+      "lines": [
+        { "speaker": "tom", "text": "Alright, let's figure this out. If someone calls us, what do we want that to feel like?" },
+        { "speaker": "tom", "text": "I've got some ideas but honestly, you should decide this. It's your agency." },
+        {
+          "type": "choice",
+          "options": [
+            { "text": "Let's set it up", "goto": "reception_lead_in_confirm" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reception_lead_in_confirm",
+      "lines": [
+        { "speaker": "tom", "text": "Alright, let's do this." }
+      ],
+      "end": true
+    },
+    {
+      "id": "reception_activated",
+      "triggerState": "RECEPTION_ACTIVE",
+      "advanceTo": null,
+      "autoPlay": true,
+      "lines": [
+        { "speaker": "tom", "text": "Okay. Reception is live. We can officially be reached." },
+        { "speaker": "tom", "text": "It's not much yet. But it's real." }
+      ]
+    },
+    {
+      "id": "hiring_suggestion",
+      "triggerState": "RECEPTION_ACTIVE",
+      "advanceTo": "HIRING_OPEN",
+      "delayMs": 2500,
+      "lines": [
+        { "speaker": "tom", "text": "So here's the thing. We set up reception but it's just... us. If someone actually calls, who's handling it? You? Me? Both of us pretending?" },
+        { "speaker": "action", "text": "Tom half-laughs." },
+        { "speaker": "tom", "text": "I think we need someone. Someone whose whole job is communication. Calls, messages, follow-ups." },
+        { "speaker": "tom", "text": "I found a couple people. Want to take a look?" },
+        {
+          "type": "choice",
+          "options": [
+            { "text": "Show me", "goto": "hiring_show" },
+            { "text": "Tell me more about them first", "goto": "hiring_explain" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiring_show",
+      "lines": [
+        { "speaker": "tom", "text": "Here they are. Take your pick." }
+      ],
+      "end": true
+    },
+    {
+      "id": "hiring_explain",
+      "lines": [
+        { "speaker": "tom", "text": "One of them is really warm — callers love her. The other is fast and precise, nothing slips." },
+        { "speaker": "tom", "text": "Both good. Really different styles. You'll see." }
+      ],
+      "end": true
+    },
+    {
+      "id": "employee_hired",
+      "triggerState": "EMPLOYEE_HIRED",
+      "advanceTo": null,
+      "autoPlay": true,
+      "lines": [
+        { "speaker": "action", "text": "Employee walks to desk. Sits down. Adjusts their workspace." },
+        { "speaker": "tom", "text": "Nice. Three of us now. Well, two and a half. I don't know if I count." },
+        { "speaker": "action", "text": "Beat." },
+        { "speaker": "tom", "text": "This is starting to feel like something." }
+      ]
+    },
+    {
+      "id": "day1_wrapup",
+      "triggerState": "EMPLOYEE_HIRED",
+      "advanceTo": "PHASE1_COMPLETE",
+      "delayMs": 3000,
+      "lines": [
+        { "speaker": "tom", "text": "Good first day. I mean it. We went from nothing to... this." },
+        { "speaker": "tom", "text": "{employeeName} is settling in. Reception is live. We exist." },
+        { "speaker": "tom", "text": "I've got some ideas for tomorrow. But for now, we're good. Get some rest." }
+      ]
+    },
+    {
+      "id": "day2_return",
+      "triggerState": "DAY2_RETURN",
+      "advanceTo": "DAY2_COMPLETE",
+      "autoPlay": true,
+      "lines": [
+        { "speaker": "tom", "text": "Hey, you're back. Good." },
+        { "speaker": "tom", "text": "{employeeName} has been holding it down. Nothing dramatic happened — just organizing the system, getting familiar with things." },
+        { "speaker": "tom", "text": "I've been thinking about what we need next. But first, anything on your mind?" },
+        {
+          "type": "choice",
+          "options": [
+            { "text": "What's the plan?", "goto": "day2_plan" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day2_plan",
+      "lines": [
+        { "speaker": "tom", "text": "That's for Phase 2. For now — the agency is yours. You built this." }
+      ],
+      "end": true
+    }
+  ]
+}

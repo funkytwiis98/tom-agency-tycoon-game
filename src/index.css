@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Prevent overscroll bounce on iOS */
+html, body {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #0f0f1a;
+}
+
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Dialogue typewriter cursor */
+.typewriter-cursor::after {
+  content: '▊';
+  animation: blink 0.7s step-end infinite;
+  opacity: 0.7;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.7; }
+}
+
+/* Energy bar smooth transition */
+.energy-fill {
+  transition: width 0.5s ease-out;
+}
+
+/* Tap indicator ring */
+.tap-ring {
+  animation: tap-ring-pulse 2s ease-out infinite;
+}
+
+@keyframes tap-ring-pulse {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  60% { transform: scale(1.15); opacity: 0; }
+  100% { transform: scale(0.95); opacity: 0; }
+}
+
+/* Character bob animation */
+.char-bob {
+  animation: char-bob 3s ease-in-out infinite;
+}
+
+@keyframes char-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Employee slide-in from left */
+.employee-enter {
+  animation: employee-walk 1.2s ease-out forwards;
+}
+
+@keyframes employee-walk {
+  0% { transform: translateX(-100px); opacity: 0; }
+  60% { transform: translateX(5px); opacity: 1; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+/* Panel slide up */
+.panel-slide-up {
+  animation: panel-up 0.3s ease-out;
+}
+
+@keyframes panel-up {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* Button press feel */
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Milestone dot fill */
+.milestone-fill {
+  transition: background-color 0.4s ease, transform 0.2s ease;
+}
+
+/* Prevent text selection during taps */
+* {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}

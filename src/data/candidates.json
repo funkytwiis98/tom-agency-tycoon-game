@@ -1,0 +1,32 @@
+[
+  {
+    "id": "maya",
+    "name": "Maya",
+    "role": "Messenger",
+    "color": "#f472b6",
+    "description": "Warm, personal, builds rapport quickly. Callers feel like they're talking to a friend.",
+    "strength": "Follow-up game. She remembers details and references them later.",
+    "weakness": "Can get chatty. Calls run long sometimes.",
+    "idleMessages": [
+      "Just followed up with that caller!",
+      "They seemed nice.",
+      "Left a detailed message for you.",
+      "She sounded really happy with that answer."
+    ]
+  },
+  {
+    "id": "jordan",
+    "name": "Jordan",
+    "role": "Messenger",
+    "color": "#60a5fa",
+    "description": "Fast, efficient, organized. Gets the info, logs it, moves on. Nothing falls through the cracks.",
+    "strength": "Speed and accuracy. High throughput, zero errors.",
+    "weakness": "Can feel transactional. Some callers want more warmth.",
+    "idleMessages": [
+      "3 calls logged.",
+      "Inbox cleared.",
+      "Follow-up scheduled.",
+      "All messages routed."
+    ]
+  }
+]

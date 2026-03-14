@@ -1,0 +1,26 @@
+{
+  "energy": {
+    "max": 100,
+    "startingEnergy": 100,
+    "regenPerMinute": 1,
+    "costs": {
+      "receptionSetup": 5,
+      "hireEmployee": 20,
+      "talkToTom": 0,
+      "viewEmployee": 0,
+      "viewOffice": 0,
+      "viewMilestones": 0
+    }
+  },
+  "dialogue": {
+    "msPerCharacter": 25,
+    "msBetweenLines": 400,
+    "msChoiceDelay": 600
+  },
+  "milestones": [
+    { "id": "office_open",       "label": "Office opened",       "requiredState": "INTRO_STARTED" },
+    { "id": "reception_active",  "label": "Reception live",      "requiredState": "RECEPTION_ACTIVE" },
+    { "id": "first_employee",    "label": "First hire complete", "requiredState": "EMPLOYEE_HIRED" }
+  ],
+  "version": "0.1.0-week1"
+}
