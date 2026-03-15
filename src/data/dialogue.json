@@ -3,36 +3,87 @@
     {
       "id": "intro",
       "triggerState": "INTRO_STARTED",
-      "advanceTo": "INTRO_COMPLETE",
+      "advanceTo": "AGENCY_NAMED",
       "lines": [
         { "speaker": "tom", "text": "Hey. Welcome to... whatever this is gonna be." },
         { "speaker": "action", "text": "Tom looks around the empty room." },
-        { "speaker": "tom", "text": "So I've been thinking. And the thing I keep coming back to is: what's the first thing a business actually needs? Like, before anything else?" },
-        { "speaker": "action", "text": "Beat." },
-        { "speaker": "tom", "text": "Phones. Right? If nobody can reach you, you don't exist." },
-        { "speaker": "tom", "text": "That's where I'd start. But it's your call." },
+        { "speaker": "tom", "text": "You know what, let's not overthink it. We're here. We've got a room. Let's make something." },
+        { "speaker": "tom", "text": "But first — every real thing needs a name. Can't build something if you can't call it anything, right?" },
+        { "speaker": "tom", "text": "I've been kicking a few around. What feels right to you?" },
         {
           "type": "choice",
           "options": [
-            { "text": "Yeah, phones first", "goto": "intro_agree" },
-            { "text": "What else could we do?", "goto": "intro_explore" }
+            { "text": "First Call Agency", "goto": "naming_first_call" },
+            { "text": "Vela & Co.", "goto": "naming_vela" },
+            { "text": "Studio One", "goto": "naming_studio_one" },
+            { "text": "Figure it out later", "goto": "naming_later" }
           ]
         }
       ]
     },
     {
-      "id": "intro_agree",
+      "id": "naming_first_call",
       "lines": [
-        { "speaker": "tom", "text": "Good. Phones it is. Let's figure out how we want this to work." }
+        { "speaker": "tom", "text": "First Call Agency. I like that. Says exactly what we do." },
+        { "speaker": "tom", "text": "Alright. We've got a name. This is real now." }
       ],
       "end": true
     },
     {
-      "id": "intro_explore",
+      "id": "naming_vela",
       "lines": [
-        { "speaker": "tom", "text": "Hm. Good question. We could go marketing first, or just... wing it and see what sticks." },
-        { "speaker": "tom", "text": "But honestly? My gut says phones. If people can't reach us, none of the rest matters." },
-        { "speaker": "tom", "text": "Let's start there." }
+        { "speaker": "tom", "text": "Vela & Co. Has a nice ring to it. Feels established already." },
+        { "speaker": "tom", "text": "Okay. We've got a name. This just got real." }
+      ],
+      "end": true
+    },
+    {
+      "id": "naming_studio_one",
+      "lines": [
+        { "speaker": "tom", "text": "Studio One. Clean. Simple. I'm into it." },
+        { "speaker": "tom", "text": "Alright, we exist now. Studio One is a thing." }
+      ],
+      "end": true
+    },
+    {
+      "id": "naming_later",
+      "lines": [
+        { "speaker": "tom", "text": "Fair enough. We'll figure it out. Doesn't need to be perfect right now." },
+        { "speaker": "tom", "text": "For now, we're just... us. And that's fine." }
+      ],
+      "end": true
+    },
+    {
+      "id": "post_naming",
+      "triggerState": "AGENCY_NAMED",
+      "advanceTo": "INTRO_COMPLETE",
+      "lines": [
+        { "speaker": "action", "text": "The name goes up on the wall. It looks good." },
+        { "speaker": "tom", "text": "Okay. So I've been thinking. What's the first thing a business actually needs? Like, before anything else?" },
+        { "speaker": "action", "text": "Beat." },
+        { "speaker": "tom", "text": "Phones. If nobody can reach us, we don't exist." },
+        { "speaker": "tom", "text": "Now that we've got a name on the wall, let's make sure people can actually call it." },
+        {
+          "type": "choice",
+          "options": [
+            { "text": "Yeah, phones first", "goto": "post_naming_agree" },
+            { "text": "What else could we do?", "goto": "post_naming_explore" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "post_naming_agree",
+      "lines": [
+        { "speaker": "tom", "text": "Good. Let's figure out how we want this to work." }
+      ],
+      "end": true
+    },
+    {
+      "id": "post_naming_explore",
+      "lines": [
+        { "speaker": "tom", "text": "We could go marketing first, or just wing it. But honestly? My gut says phones." },
+        { "speaker": "tom", "text": "If people can't reach us, none of the rest matters. Let's start there." }
       ],
       "end": true
     },

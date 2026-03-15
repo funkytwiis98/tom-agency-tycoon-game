@@ -19,6 +19,7 @@
   },
   "milestones": [
     { "id": "office_open",       "label": "Office opened",       "requiredState": "INTRO_STARTED" },
+    { "id": "agency_named",      "label": "Agency named",        "requiredState": "AGENCY_NAMED" },
     { "id": "reception_active",  "label": "Reception live",      "requiredState": "RECEPTION_ACTIVE" },
     { "id": "first_employee",    "label": "First hire complete", "requiredState": "EMPLOYEE_HIRED" }
   ],

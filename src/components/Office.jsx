@@ -10,6 +10,14 @@ import config          from '../data/config.json';
 import { STATES, hasReached } from '../hooks/useGameState';
 import { Analytics }   from '../utils/analytics';
 
+// Map naming branch beat IDs → display names
+const NAMING_MAP = {
+  naming_first_call: 'First Call Agency',
+  naming_vela:       'Vela & Co.',
+  naming_studio_one: 'Studio One',
+  naming_later:      'Our Agency',
+};
+
 /**
  * Screen 2: Office View (main screen)
  * All game orchestration lives here — dialogue sequencing, screen overlays,
@@ -20,7 +28,7 @@ import { Analytics }   from '../utils/analytics';
  *   dispatch — game state dispatch function
  */
 export default function Office({ state, dispatch }) {
-  const { gameState, energy, receptionConfig, hiredEmployee, sessionCount } = state;
+  const { gameState, energy, agencyName, receptionConfig, hiredEmployee, sessionCount } = state;
 
   // ── UI state ──────────────────────────────────────────────────────────────
   const [activeBeatId, setActiveBeatId]         = useState(null);
@@ -40,6 +48,10 @@ export default function Office({ state, dispatch }) {
   const employeeName = employeeData?.name ?? '';
   const templateVars = { employeeName };
 
+  // ── Derived display values ────────────────────────────────────────────────
+  const displayName  = agencyName || 'Tom Agency';
+  const hasNamed     = hasReached(gameState, STATES.AGENCY_NAMED);
+
   // ── Open a dialogue beat ─────────────────────────────────────────────────
   const openBeat = useCallback((beatId) => {
     setActiveBeatId(beatId);
@@ -56,8 +68,7 @@ export default function Office({ state, dispatch }) {
       return;
     }
 
-    // On RECEPTION_ACTIVE, fire the activated celebration beat once, then
-    // after a delay fire the hiring suggestion beat
+    // On RECEPTION_ACTIVE, fire the activated celebration beat once
     if (gameState === STATES.RECEPTION_ACTIVE && !hasAutoFired.current['reception_activated']) {
       hasAutoFired.current['reception_activated'] = true;
       openBeat('reception_activated');
@@ -73,9 +84,6 @@ export default function Office({ state, dispatch }) {
       return;
     }
 
-    // On PHASE1_COMPLETE: day-1 wrap-up auto-fires after employee_hired beat
-    // (handled in onDialogueComplete below)
-
     // On DAY2_RETURN: greeting fires on mount
     if (gameState === STATES.DAY2_RETURN && !hasAutoFired.current['day2_return']) {
       hasAutoFired.current['day2_return'] = true;
@@ -87,12 +95,22 @@ export default function Office({ state, dispatch }) {
   // ── When a dialogue beat completes ───────────────────────────────────────
   const onDialogueComplete = useCallback((advanceTo) => {
     setDialogueVisible(false);
+
+    // ── Agency naming: determine chosen name from the branch beat ID ──
+    if (advanceTo === STATES.AGENCY_NAMED) {
+      const chosenName = NAMING_MAP[activeBeatId] || 'Our Agency';
+      dispatch({ type: 'SET_AGENCY_NAME', name: chosenName });
+      dispatch({ type: 'ADVANCE_STATE', nextState: STATES.AGENCY_NAMED });
+      setActiveBeatId(null);
+      setTimeout(() => openBeat('post_naming'), 800);
+      return;
+    }
+
     setActiveBeatId(null);
 
-    // Determine what to do based on which state we're advancing to
     if (advanceTo === STATES.INTRO_COMPLETE) {
       dispatch({ type: 'ADVANCE_STATE', nextState: STATES.INTRO_COMPLETE });
-      // Show the reception prompt: Tom lead-in fires when player taps Tom or reception area
+      // Show the reception prompt
       setTimeout(() => openBeat('reception_lead_in'), 600);
       return;
     }
@@ -136,7 +154,7 @@ export default function Office({ state, dispatch }) {
       }, 3000);
       return;
     }
-  }, [dispatch, gameState, openBeat]);
+  }, [dispatch, gameState, activeBeatId, openBeat]);
 
   // ── Reception setup complete ──────────────────────────────────────────────
   const onReceptionComplete = useCallback((cfg) => {
@@ -159,12 +177,15 @@ export default function Office({ state, dispatch }) {
   const onTapTom = useCallback(() => {
     if (dialogueVisible || activeOverlay) return;
 
+    if (gameState === STATES.AGENCY_NAMED) {
+      openBeat('post_naming');
+      return;
+    }
     if (gameState === STATES.INTRO_COMPLETE) {
       openBeat('reception_lead_in');
       return;
     }
     if (gameState === STATES.RECEPTION_ACTIVE) {
-      // Re-open hiring suggestion if not yet fired
       if (!hasAutoFired.current['hiring_suggestion']) {
         hasAutoFired.current['hiring_suggestion'] = true;
         openBeat('hiring_suggestion');
@@ -228,7 +249,7 @@ export default function Office({ state, dispatch }) {
   const showTomHint = tapHint
     && !dialogueVisible
     && !activeOverlay
-    && gameState === STATES.INTRO_COMPLETE;
+    && (gameState === STATES.INTRO_COMPLETE || gameState === STATES.AGENCY_NAMED);
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
@@ -259,13 +280,85 @@ export default function Office({ state, dispatch }) {
           }}
         />
 
-        {/* Agency name plate on wall */}
+        {/* ── Agency name plate on wall ── */}
         <div
-          className="absolute top-4 left-1/2 -translate-x-1/2
-                     px-4 py-1.5 rounded-lg text-slate-400 text-xs font-medium tracking-widest uppercase"
-          style={{ border: '1px solid #2d3a5c', background: '#161e35' }}
+          className="absolute top-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1"
         >
-          {day2 ? 'Tom Agency' : 'Tom Agency — Day 1'}
+          {/* Main name */}
+          <div
+            className={`
+              px-5 py-2 rounded-lg font-semibold tracking-wide text-center
+              transition-all duration-700
+              ${hasNamed
+                ? 'text-amber-300 text-base border border-amber-500/40'
+                : 'text-slate-400 text-xs tracking-widest uppercase border border-slate-700/40'}
+            `}
+            style={{ background: hasNamed ? '#1e1608' : '#161e35' }}
+          >
+            {hasNamed ? displayName : 'New Agency'}
+          </div>
+
+          {/* Day indicator */}
+          {hasNamed && (
+            <span
+              className="text-[10px] font-medium tracking-wider uppercase"
+              style={{ color: day2 ? '#f59e0b' : '#64748b' }}
+            >
+              {day2 ? 'Day 2' : 'Day 1'}
+            </span>
+          )}
+        </div>
+
+        {/* ── Tom character ── */}
+        <div
+          className="absolute flex flex-col items-center gap-0.5"
+          style={{ bottom: '28%', right: '10%' }}
+        >
+          {/* Tom label */}
+          <span
+            className="text-amber-500/50 text-[9px] font-medium tracking-wider uppercase mb-1 pointer-events-none"
+          >
+            Co-founder
+          </span>
+
+          {/* Tap hint ring */}
+          {showTomHint && (
+            <div
+              className="absolute -inset-3 rounded-full border-2 border-amber-400/60 tap-ring"
+              style={{ zIndex: 1 }}
+            />
+          )}
+
+          <button
+            onClick={onTapTom}
+            className="btn-press flex flex-col items-center gap-0.5 relative z-10"
+            style={{
+              pointerEvents: (gameState === STATES.INTRO_STARTED || dialogueVisible || activeOverlay) ? 'none' : 'auto',
+            }}
+          >
+            {/* Tom rectangle */}
+            <div
+              className="w-12 h-16 rounded-t-xl flex items-end justify-center pb-1 char-bob"
+              style={{
+                background: 'linear-gradient(to bottom, #f59e0b, #d97706)',
+              }}
+            >
+              <span className="text-white text-xs font-bold">T</span>
+            </div>
+            <span
+              className="text-[10px] font-medium px-2 py-0.5 rounded"
+              style={{ background: '#1e293b', color: '#f59e0b' }}
+            >
+              Tom
+            </span>
+          </button>
+
+          {/* Tom speech indicator when it's his turn */}
+          {showTomHint && (
+            <span className="text-amber-400 text-[10px] font-medium animate-pulse-slow">
+              tap to talk
+            </span>
+          )}
         </div>
 
         {/* ── Reception desk (appears after RECEPTION_ACTIVE) ── */}
@@ -349,69 +442,31 @@ export default function Office({ state, dispatch }) {
           </div>
         )}
 
-        {/* ── Tom character ── */}
-        <div
-          className="absolute flex flex-col items-center gap-0.5"
-          style={{ bottom: '28%', right: '10%' }}
-        >
-          {/* Tap hint ring */}
-          {showTomHint && (
-            <div
-              className="absolute -inset-3 rounded-full border-2 border-amber-400/60 tap-ring"
-              style={{ zIndex: 1 }}
-            />
-          )}
-
-          <button
-            onClick={onTapTom}
-            className="btn-press flex flex-col items-center gap-0.5 relative z-10"
-            style={{
-              pointerEvents: (gameState === STATES.INTRO_STARTED || dialogueVisible || activeOverlay) ? 'none' : 'auto',
-            }}
-          >
-            {/* Tom rectangle */}
-            <div
-              className="w-12 h-16 rounded-t-xl flex items-end justify-center pb-1 char-bob"
-              style={{
-                background: 'linear-gradient(to bottom, #f59e0b, #d97706)',
-              }}
-            >
-              <span className="text-white text-xs font-bold">T</span>
-            </div>
-            <span
-              className="text-[10px] font-medium px-2 py-0.5 rounded"
-              style={{ background: '#1e293b', color: '#f59e0b' }}
-            >
-              Tom
-            </span>
-          </button>
-
-          {/* Tom speech indicator when it's his turn */}
-          {showTomHint && (
-            <span className="text-amber-400 text-[10px] font-medium animate-pulse-slow">
-              tap to talk
-            </span>
-          )}
-        </div>
-
         {/* ── Empty reception area indicator (before setup) ── */}
-        {!receptionLive && (
+        {!receptionLive && hasReached(gameState, STATES.INTRO_COMPLETE) && (
           <button
             onClick={onTapReception}
-            className={`
+            className="
               absolute btn-press
               rounded-xl flex flex-col items-center justify-center gap-1 py-3
               transition-colors duration-150
-              ${gameState === STATES.INTRO_COMPLETE
-                ? 'border-2 border-dashed border-slate-500/50 hover:border-sky-500/50'
-                : 'border-2 border-dashed border-slate-700/30'}
-            `}
+              border-2 border-dashed border-slate-500/50 hover:border-sky-500/50
+            "
             style={{ bottom: '30%', left: '8%', width: '42%', minHeight: '64px' }}
           >
-            <span className="text-slate-600 text-xs text-center">
-              {gameState === STATES.INTRO_COMPLETE ? '+ Set up reception' : 'Reception area'}
-            </span>
+            <span className="text-slate-500 text-xs text-center">+ Set up reception</span>
           </button>
+        )}
+
+        {/* ── Empty reception placeholder (before intro complete) ── */}
+        {!receptionLive && !hasReached(gameState, STATES.INTRO_COMPLETE) && hasReached(gameState, STATES.INTRO_STARTED) && (
+          <div
+            className="absolute rounded-xl flex flex-col items-center justify-center gap-1 py-3
+                       border-2 border-dashed border-slate-700/30"
+            style={{ bottom: '30%', left: '8%', width: '42%', minHeight: '64px' }}
+          >
+            <span className="text-slate-700 text-xs text-center">Reception area</span>
+          </div>
         )}
 
         {/* ── Phase 1 complete overlay text ── */}
@@ -424,18 +479,6 @@ export default function Office({ state, dispatch }) {
               <div className="text-amber-400 font-bold">Good first day.</div>
               <div className="text-slate-400 text-xs mt-1">Come back tomorrow.</div>
             </div>
-          </div>
-        )}
-
-        {/* ── Day 2 flavor text ── */}
-        {day2 && (
-          <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none">
-            <span
-              className="px-3 py-1 rounded-full text-xs text-amber-400/70 font-medium"
-              style={{ background: '#f59e0b10', border: '1px solid #f59e0b20' }}
-            >
-              Day 2
-            </span>
           </div>
         )}
 

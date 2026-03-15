@@ -5,6 +5,7 @@ import config from '../data/config.json';
 export const STATES = {
   NEW_GAME:         'NEW_GAME',
   INTRO_STARTED:    'INTRO_STARTED',
+  AGENCY_NAMED:     'AGENCY_NAMED',
   INTRO_COMPLETE:   'INTRO_COMPLETE',
   RECEPTION_SETUP:  'RECEPTION_SETUP',
   RECEPTION_ACTIVE: 'RECEPTION_ACTIVE',
@@ -12,13 +13,14 @@ export const STATES = {
   EMPLOYEE_HIRED:   'EMPLOYEE_HIRED',
   PHASE1_COMPLETE:  'PHASE1_COMPLETE',
   DAY2_RETURN:      'DAY2_RETURN',
-  DAY2_COMPLETE:    'DAY2_COMPLETE',   // 10th state — end of Phase 1 scope
+  DAY2_COMPLETE:    'DAY2_COMPLETE',   // 11th state — end of Phase 1 scope
 };
 
 // Ordered list used for milestone comparisons
 export const STATE_ORDER = [
   STATES.NEW_GAME,
   STATES.INTRO_STARTED,
+  STATES.AGENCY_NAMED,
   STATES.INTRO_COMPLETE,
   STATES.RECEPTION_SETUP,
   STATES.RECEPTION_ACTIVE,
@@ -43,6 +45,7 @@ const SAVE_KEY = 'tom_agency_tycoon_save';
 // ─── Initial state ────────────────────────────────────────────────────────────
 const INITIAL_STATE = {
   gameState:        STATES.NEW_GAME,
+  agencyName:          null,    // chosen during founding moment
   receptionConfig: {
     tone:  null,   // 'casual' | 'professional'
     hours: null,   // 'business' | 'extended'
@@ -69,6 +72,10 @@ function gameReducer(state, action) {
     // Move to an explicit next state
     case 'ADVANCE_STATE':
       return { ...state, gameState: action.nextState };
+
+    // Save the chosen agency name
+    case 'SET_AGENCY_NAME':
+      return { ...state, agencyName: action.name };
 
     // Save one or more reception decisions at a time
     case 'SET_RECEPTION_CONFIG':
@@ -120,6 +127,7 @@ export function useGameState() {
   function persist(s) {
     const payload = {
       gameState:         s.gameState,
+      agencyName:        s.agencyName,
       receptionConfig:   s.receptionConfig,
       hiredEmployee:     s.hiredEmployee,
       energy:            s.energy,
